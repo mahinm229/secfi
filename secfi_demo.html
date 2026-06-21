@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secfi — Multicolor Equity Platform</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js">
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #080C14;
+      --surface: #101826;
+      --card: #141E30;
+      --border: rgba(255, 255, 255, 0.06);
+      --text: #F0F2F5;
+      --muted: #8892A8;
+      --radius: 14px;
+      --shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      --transition: 0.2s ease;
+
+      /* ----- MULTI-COLOR PALETTE ----- */
+      --blue: #3B82F6;
+      --blue-glow: rgba(59, 130, 246, 0.15);
+      --green: #10B981;
+      --green-glow: rgba(16, 185, 129, 0.15);
+      --amber: #F59E0B;
+      --amber-glow: rgba(245, 158, 11, 0.15);
+      --red: #EF4444;
+      --red-glow: rgba(239, 68, 68, 0.15);
+      --purple: #8B5CF6;
+      --purple-glow: rgba(139, 92, 246, 0.15);
+      --orange: #F97316;
+      --orange-glow: rgba(249, 115, 22, 0.15);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* ---- SIDEBAR ---- */
+    .sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: sticky;
+      top: 0;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 28px;
+      padding-left: 4px;
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6, #F59E0B);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .nav {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav button {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      text-align: left;
+      transition: all var(--transition);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .nav button.active {
+      background: var(--card);
+      color: var(--text);
+      border-left: 3px solid var(--blue);
+    }
+
+    .nav button .icon {
+      font-size: 18px;
+      width: 24px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-footer .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--blue), var(--purple));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    /* ---- MAIN ---- */
+    .main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .topbar .title {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .topbar .badge {
+      font-size: 11px;
+      background: var(--purple-glow);
+      color: var(--purple);
+      padding: 4px 14px;
+      border-radius: 30px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+    }
+
+    .content {
+      flex: 1;
+      padding: 24px 28px;
+      overflow-y: auto;
+      background: var(--bg);
+    }
+
+    .view {
+      display: none;
+      animation: fadeUp 0.35s ease;
+    }
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ---- TOAST ---- */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s ease;
+      pointer-events: none;
+      z-index: 1000;
+      border-left: 4px solid var(--blue);
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ---- GRID ---- */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.8fr 1.1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      transition: all var(--transition);
+    }
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .card .label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .card .value {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 4px 0 2px;
+    }
+    .card .change {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .card .change.up {
+      color: var(--green);
+    }
+    .card .change.down {
+      color: var(--red);
+    }
+
+    /* ---- CARD COLOR VARIANTS (For KPI) ---- */
+    .card-blue .value {
+      color: var(--blue);
+    }
+    .card-green .value {
+      color: var(--green);
+    }
+    .card-amber .value {
+      color: var(--amber);
+    }
+    .card-red .value {
+      color: var(--red);
+    }
+    .card-purple .value {
+      color: var(--purple);
+    }
+
+    /* ---- CHART ---- */
+    .chart-card canvas {
+      max-height: 130px;
+      max-width: 100%;
+    }
+    .donut-card canvas {
+      max-height: 140px;
+      max-width: 100%;
+    }
+
+    /* ---- FLOW STEPS (Multi-Color) ---- */
+    .flow-steps {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .flow-step {
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .flow-step .num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .flow-step.done {
+      border-color: var(--green);
+      color: var(--green);
+    }
+    .flow-step.done .num {
+      background: var(--green);
+    }
+    .flow-step.active {
+      border-color: var(--blue);
+      color: var(--text);
+    }
+    .flow-step.active .num {
+      background: var(--blue);
+    }
+    .flow-step.pending {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+    .flow-step.pending .num {
+      background: var(--amber);
+    }
+
+    .flow-arrow {
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    /* ---- PROGRESS BAR (Multi-Color) ---- */
+    .progress-track {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0;
+    }
+    .progress-track .bar {
+      flex: 1;
+      height: 6px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .progress-track .bar.filled {
+      background: var(--green);
+    }
+    .progress-track .bar.partial {
+      background: var(--amber);
+    }
+    .progress-track .bar.empty {
+      background: var(--red);
+    }
+
+    /* ---- BUTTONS (Multi-Color) ---- */
+    .btn {
+      width: 100%;
+      padding: 10px 14px;
+      margin-top: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      transition: all var(--transition);
+    }
+    .btn:hover {
+      opacity: 0.85;
+      transform: scale(0.98);
+    }
+
+    .btn-green {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+    .btn-amber {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #0B0E14;
+    }
+    .btn-blue {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #fff;
+    }
+    .btn-purple {
+      background: var(--purple);
+      border-color: var(--purple);
+      color: #fff;
+    }
+    .btn-red {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    /* ---- CHAT ---- */
+    .chat-area {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .chat-msg {
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.6;
+      max-width: 88%;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: var(--blue);
+      color: #fff;
+      border-bottom-right-radius: 0;
+    }
+    .chat-msg.ai {
+      align-self: flex-start;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 0;
+    }
+
+    .chat-msg .trace-btn {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--purple);
+      cursor: pointer;
+      border: 1px solid var(--purple);
+      padding: 2px 14px;
+      border-radius: 20px;
+      background: transparent;
+      transition: var(--transition);
+    }
+    .chat-msg .trace-btn:hover {
+      background: var(--purple);
+      color: #fff;
+    }
+
+    .chat-msg .trace-detail {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 14px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      border-left: 3px solid var(--purple);
+    }
+    .chat-msg .trace-detail.open {
+      display: block;
+    }
+    .chat-msg .trace-detail .src {
+      display: block;
+      margin-top: 4px;
+      font-weight: 600;
+      color: var(--purple);
+    }
+
+    .chat-input {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .chat-input input {
+      flex: 1;
+      padding: 12px 18px;
+      border-radius: 30px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: var(--transition);
+    }
+    .chat-input input:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px var(--blue-glow);
+    }
+    .chat-input input::placeholder {
+      color: var(--muted);
+    }
+    .chat-input button {
+      padding: 12px 24px;
+      border-radius: 30px;
+      border: none;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+    }
+    .chat-input button:hover {
+      background: var(--purple);
+    }
+
+    /* ---- RESPONSIVE ---- */
+    @media (max-width: 1024px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .grid .card:last-child {
+        grid-column: span 2;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 72px;
+        min-width: 72px;
+        padding: 16px 8px;
+      }
+      .logo {
+        font-size: 18px;
+        justify-content: center;
+        padding-left: 0;
+        background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+      .nav button .nav-text {
+        display: none;
+      }
+      .nav button {
+        padding: 10px;
+        justify-content: center;
+        font-size: 12px;
+      }
+      .sidebar-footer .text {
+        display: none;
+      }
+      .topbar {
+        padding: 12px 16px;
+      }
+      .topbar .title {
+        font-size: 17px;
+      }
+      .content {
+        padding: 16px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .grid .card:last-child {
+        grid-column: span 1;
+      }
+      .card .value {
+        font-size: 22px;
+      }
+      .flow-steps {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .flow-arrow {
+        transform: rotate(90deg);
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .sidebar {
+        width: 56px;
+        min-width: 56px;
+        padding: 12px 4px;
+      }
+      .logo {
+        font-size: 14px;
+      }
+      .nav button {
+        padding: 8px;
+        font-size: 10px;
+      }
+      .chat-msg {
+        max-width: 95%;
+        font-size: 13px;
+        padding: 10px 14px;
+      }
+      .chat-input {
+        flex-direction: column;
+      }
+      .chat-input button {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="toast"></div>
+
+  <div class="app">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="logo">Secfi</div>
+      <div class="nav">
+        <button class="active" onclick="switchView('dashboard', this)">
+          <span class="icon">📊</span>
+          <span class="nav-text">Dashboard</span>
+        </button>
+        <button onclick="switchView('ai', this)">
+          <span class="icon">🤖</span>
+          <span class="nav-text">AI Assistant</span>
+        </button>
+      </div>
+      <div class="sidebar-footer">
+        <div class="avatar">TM</div>
+        <div class="text">Tufayl Mahin</div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main"><br>
+
+      <div class="content">
+
+        <!-- ==========================================
+        VIEW 1: DASHBOARD (FULL COLOR)
+        ========================================== -->
+        <div id="dashboard" class="view active">
+
+          <!-- ROW 1: 4 KPI CARDS with 4 DIFFERENT COLORS -->
+          <div class="grid">
+            <div class="card card-blue">
+              <div class="label">📘 Portfolio Value</div>
+              <div class="value">$1.28M</div>
+              <div class="change up">▲ +4.2%</div>
+            </div>
+            <div class="card card-green">
+              <div class="label">📗 Unrealized Gain</div>
+              <div class="value">$632K</div>
+              <div class="change up">▲ +8.1%</div>
+            </div>
+            <div class="card card-amber">
+              <div class="label">📙 Tax (AMT)</div>
+              <div class="value">$210K</div>
+              <div class="change down">▼ -2.3%</div>
+            </div>
+            <div class="card card-red">
+              <div class="label">📕 Risk Level</div>
+              <div class="value" style="color:var(--green);">Low</div>
+              <div class="change">🟢 Stable</div>
+            </div>
+          </div>
+
+          <!-- ROW 2: CHART + ACTIONS (MULTI-COLOR BUTTONS) -->
+          <div class="grid" style="margin-bottom:18px;">
+            <div class="card chart-card" style="grid-column: span 2;">
+              <div class="label" style="margin-bottom:6px;">📈 6-Month Performance</div>
+              <canvas id="portfolioChart"></canvas>
+            </div>
+            <div class="card">
+              <div class="label">⚡ Quick Actions</div>
+              <button class="btn btn-green" onclick="showToast('✅ Simulation completed successfully!')">Run Simulation</button>
+              <button class="btn btn-amber" onclick="showToast('⚡ Optimizing exercise strategy...')">Optimize Exercise</button>
+              <button class="btn btn-blue" onclick="showToast('📄 Report generated. Check your email.')">View Full Report</button>
+            </div>
+          </div>
+
+          <!-- ROW 3: DONUT + VESTING + FLOWCHART -->
+          <div class="grid-2">
+            <div class="card donut-card">
+              <div class="label">🧩 Asset Allocation</div>
+              <canvas id="donutChart"></canvas>
+            </div>
+            <div class="card">
+              <div class="label">📊 Vesting Schedule</div>
+              <div style="font-size:22px;font-weight:700;margin:4px 0 2px;color:var(--green);">60%</div>
+              <div class="progress-track">
+                <div class="bar filled" style="width:60%;"></div>
+                <div class="bar partial" style="width:15%;"></div>
+                <div class="bar empty" style="width:25%;"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);">
+                <span style="color:var(--green);">● Vested</span>
+                <span style="color:var(--amber);">● Vesting</span>
+                <span style="color:var(--red);">● Unvested</span>
+              </div>
+
+              <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+                <div class="label" style="margin-bottom:8px;">🔁 Exercise Flow</div>
+                <div class="flow-steps">
+                  <div class="flow-step done"><span class="num">1</span> Analyze</div>
+                  <span class="flow-arrow">→</span>
+                  <div class="flow-step active"><span class="num">2</span> Optimize</div>
+                  <span class="flow-arrow">→</span>
+                  <div class="flow-step pending"><span class="num">3</span> Execute</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==========================================
+        VIEW 2: AI ASSISTANT
+        ========================================== -->
+        <div id="ai" class="view">
+
+          <div class="card" style="margin-bottom:18px;">
+            <div class="label">🧠 Maeve — Reasoning Engine</div>
+            <div style="margin:12px 0 8px;">
+              <div class="flow-step done" style="display:flex;gap:8px;margin-bottom:4px;">
+                <span class="num">1</span> FMV spread analyzed
+              </div>
+              <div class="flow-step active" style="display:flex;gap:8px;margin-bottom:4px;">
+                <span class="num">2</span> AMT exposure calculated
+              </div>
+              <div class="flow-step pending" style="display:flex;gap:8px;margin-bottom:4px;">
+                <span class="num">3</span> Market liquidity evaluated
+              </div>
+              <div class="flow-step" style="display:flex;gap:8px;">
+                <span class="num" style="background:var(--muted);">4</span> Strategy generated
+              </div>
+            </div>
+            <div style="background:var(--blue-glow);padding:12px 16px;border-radius:10px;border-left:4px solid var(--blue);">
+              <div style="color:var(--blue);font-weight:700;font-size:15px;">✅ Recommendation</div>
+              <div style="color:var(--text);">Exercise <strong>50% now</strong> to lock in gains & reduce AMT.</div>
+            </div>
+          </div>
+
+          <!-- CHAT -->
+          <div class="card">
+            <div class="label" style="margin-bottom:8px;">💬 Ask Maeve</div>
+            <div class="chat-area" id="chatArea">
+              <div class="chat-msg ai">
+                <strong>Maeve:</strong> Good morning! What would you like to explore?
+                <div class="trace-btn" onclick="toggleTrace(this)">🔍 Trace logic</div>
+                <div class="trace-detail">
+                  <strong>Secfi Engine:</strong><br>
+                  • FMV: $28.50<br>• AMT: ~$210K<br>• Vesting: 60%
+                  <span class="src">✓ 74% Secfi · 26% Claude</span>
+                </div>
+              </div>
+            </div>
+            <div class="chat-input">
+              <input type="text" id="chatInput" placeholder="Ask about exercise, tax, vesting…" />
+              <button onclick="sendChat()">Send</button>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+              <button class="btn btn-green" style="width:auto;padding:6px 14px;font-size:12px;" onclick="quickAsk('Should I exercise now?')">Exercise now?</button>
+              <button class="btn btn-amber" style="width:auto;padding:6px 14px;font-size:12px;" onclick="quickAsk('What about AMT?')">AMT risk?</button>
+              <button class="btn btn-purple" style="width:auto;padding:6px 14px;font-size:12px;" onclick="quickAsk('Vesting schedule')">Vesting</button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // TOAST
+    // ============================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(toast._timer);
+      toast._timer = setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // ============================================================
+    // NAVIGATION
+    // ============================================================
+    function switchView(id, btn) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const titles = { dashboard: 'Equity Intelligence System', ai: 'Maeve AI Assistant' };
+      document.getElementById('pageTitle').textContent = titles[id] || 'Secfi';
+      setTimeout(() => {
+        if (window.portfolioChart) window.portfolioChart.resize();
+        if (window.donutChart) window.donutChart.resize();
+      }, 150);
+    }
+
+    // ============================================================
+    // CHARTS (MULTI-COLOR)
+    // ============================================================
+    // Line Chart (Gradient Orange-Purple)
+    const ctx = document.getElementById('portfolioChart').getContext('2d');
+    window.portfolioChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        datasets: [{
+          label: 'Value ($K)',
+          data: [800, 860, 920, 980, 1100, 1280],
+          borderColor: '#8B5CF6',
+          backgroundColor: 'rgba(139, 92, 246, 0.1)',
+          borderWidth: 3,
+          tension: 0.3,
+          fill: true,
+          pointBackgroundColor: '#F97316',
+          pointBorderColor: '#080C14',
+          pointBorderWidth: 2,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { grid: { color: 'rgba(255,255,255,0.04)' }, ticks: { color: '#8892A8' } },
+          x: { grid: { display: false }, ticks: { color: '#8892A8' } }
+        }
+      }
+    });
+
+    // Donut Chart (Red, Blue, Purple)
+    const ctx2 = document.getElementById('donutChart').getContext('2d');
+    window.donutChart = new Chart(ctx2, {
+      type: 'doughnut',
+      data: {
+        labels: ['ISO', 'NSO', 'RSU'],
+        datasets: [{
+          data: [45, 12, 8],
+          backgroundColor: ['#EF4444', '#3B82F6', '#8B5CF6'],
+          borderWidth: 0,
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { color: '#8892A8', font: { size: 10 }, boxWidth: 10 }
+          }
+        },
+        cutout: '68%'
+      }
+    });
+
+    // ============================================================
+    // AI CHAT
+    // ============================================================
+    const chatInput = document.getElementById('chatInput');
+    const chatArea = document.getElementById('chatArea');
+
+    function sendChat() {
+      const text = chatInput.value.trim();
+      if (!text) return;
+      const userDiv = document.createElement('div');
+      userDiv.className = 'chat-msg user';
+      userDiv.textContent = text;
+      chatArea.appendChild(userDiv);
+      chatInput.value = '';
+      chatArea.scrollTop = chatArea.scrollHeight;
+      setTimeout(() => {
+        const aiDiv = document.createElement('div');
+        aiDiv.className = 'chat-msg ai';
+        aiDiv.innerHTML = `
+              <strong>Maeve:</strong> Based on your profile:
+              <br>• FMV: <strong>$28.50</strong>
+              <br>• Cost: $390K · AMT: ~$210K
+              <br><br>⚠️ <strong>Recommend:</strong> Exercise 50% now.
+              <br>
+              <span class="trace-btn" onclick="toggleTrace(this)">🔍 Trace logic</span>
+              <div class="trace-detail">
+                <strong>Secfi Engine:</strong><br>FMV from 409A<br>AMT = Spread × 0.28
+                <span class="src">✓ 78% Secfi · 22% Claude</span>
+              </div>
+            `;
+        chatArea.appendChild(aiDiv);
+        chatArea.scrollTop = chatArea.scrollHeight;
+      }, 600);
+    }
+
+    function quickAsk(text) {
+      chatInput.value = text;
+      sendChat();
+    }
+
+    function toggleTrace(btn) {
+      const detail = btn.nextElementSibling;
+      if (detail) detail.classList.toggle('open');
+    }
+
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChat();
+    });
+  </script>
+
+</body>
+</html>
